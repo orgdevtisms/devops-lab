@@ -4,6 +4,11 @@
  * Só repassa o SDP; o vídeo trafega direto do MediaMTX ao navegador (UDP 8189).
  * Assim, usuário/senha ficam só no servidor e não aparecem no HTML/JS.
  */
+// Nada além do SDP pode sair na resposta: avisos/deprecations do PHP corrompem o SDP.
+ini_set('display_errors', '0');
+error_reporting(0);
+ob_start();
+
 $cfg = require __DIR__ . '/config.php';
 
 $cam = $_GET['cam'] ?? '';
@@ -28,9 +33,16 @@ curl_setopt_array($ch, [
 ]);
 $resp = curl_exec($ch);
 $code = curl_getinfo($ch, CURLINFO_HTTP_CODE) ?: 502;
-curl_close($ch);
+
+ob_end_clean();   // descarta qualquer saída acidental (BOM, avisos, espaços)
+
+if ($resp === false || $resp === '') {
+    http_response_code($code >= 400 ? $code : 502);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit('Sem resposta do MediaMTX em ' . $url . ' (HTTP ' . $code . ')');
+}
 
 http_response_code($code);
 header('Content-Type: application/sdp');
 header('Cache-Control: no-store');
-echo $resp === false ? '' : $resp;
+echo $resp;

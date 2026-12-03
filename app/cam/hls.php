@@ -5,6 +5,10 @@
  * - Evita problemas de certificado autoassinado e de "mixed content" (página http x HLS https).
  * - Reescreve as URLs internas das playlists para passarem por este mesmo proxy.
  */
+ini_set('display_errors', '0');
+error_reporting(0);
+ob_start();
+
 $cfg = require __DIR__ . '/config.php';
 
 $cam = $_GET['cam'] ?? '';
@@ -38,7 +42,6 @@ curl_setopt_array($ch, [
 ]);
 $body = curl_exec($ch);
 $code = curl_getinfo($ch, CURLINFO_HTTP_CODE) ?: 502;
-curl_close($ch);
 
 if ($body === false || $code >= 400) {
     http_response_code($code >= 400 ? $code : 502);
@@ -71,6 +74,7 @@ if ($ext === 'm3u8') {
     header('Cache-Control: max-age=10');
 }
 
+ob_end_clean();
 header('Content-Type: ' . $types[$ext]);
 header('Content-Length: ' . strlen($body));
 echo $body;

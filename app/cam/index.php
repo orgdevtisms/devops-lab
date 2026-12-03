@@ -287,7 +287,10 @@ $cameras = $cfg['cameras'];
           method: 'POST', headers: {'Content-Type': 'application/sdp'}, body: pc.localDescription.sdp
         });
         if (!r.ok) throw new Error(r.status === 404 ? 'Câmera offline' : `Erro ${r.status}`);
-        await pc.setRemoteDescription({type: 'answer', sdp: await r.text()});
+        let ans = await r.text();
+        const at = ans.indexOf('v=');                       // ignora lixo antes do SDP (BOM, avisos)
+        if (at < 0) throw new Error('Resposta inválida de whep.php: ' + ans.slice(0, 90).replace(/\s+/g, ' '));
+        await pc.setRemoteDescription({type: 'answer', sdp: ans.slice(at)});
         this.video.onplaying = () => this.live('AO VIVO');
         this.video.play().catch(() => {});
         // se em 8s não chegar vídeo, trata como falha (ex.: UDP 8189 bloqueado)
