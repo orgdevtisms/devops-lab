@@ -11,7 +11,7 @@ $env = static function (string $k, $default) {
 
 $cfg = [
     // Servidor MediaMTX (IP/hostname visto pelo container)
-    'mediamtx_host' => $env('MEDIAMTX_HOST', '127.0.0.1'),
+    'mediamtx_host' => $env('MEDIAMTX_HOST', '10.200.14.203'),
 
     // WebRTC (webrtcAddress: :8889, webrtcEncryption: false -> http)
     'webrtc_port'   => (int)$env('MEDIAMTX_WEBRTC_PORT', 8889),
