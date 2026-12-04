@@ -6,18 +6,6 @@ services:
     container_name: devops-lab-web
     ports:
       - "8080:80"
-
-      environment:
-      MEDIAMTX_HOST: 10.200.14.203        # IP do servidor Windows com o MediaMTX
-      MEDIAMTX_USER: user01
-      MEDIAMTX_PASS: ${MEDIAMTX_PASS}   # cadastre em Environment variables
-      MEDIAMTX_WEBRTC_PORT: 8889
-      MEDIAMTX_WEBRTC_SCHEME: http
-      MEDIAMTX_HLS_PORT: 8888
-      MEDIAMTX_HLS_SCHEME: https
-      MEDIAMTX_HLS_VERIFY_SSL: "false"
-      TZ: America/Sao_Paulo
-      
-    restart: unless-stopped
+  restart: unless-stopped
 
    
